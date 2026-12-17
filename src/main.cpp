@@ -1,4 +1,5 @@
 #include "Circuit.hpp"
+#include "Experiments.hpp"
 #include "Signal.hpp"
 #include <cstdlib>
 #include <fstream>
@@ -6,6 +7,26 @@
 #include <memory>
 
 int main() {
+    int mode = 1;
+    std::cout << "Select mode:\n";
+    std::cout << "1 - Noise filtering (default)\n";
+    std::cout << "2 - Step response (different R)\n";
+    std::cout << "3 - Analytical comparison\n";
+    std::cout << "Enter mode: ";
+    std::cin >> mode;
+//новые режимы
+    if (mode == 2) {
+        runStepResponseExperiment();
+        std::system("python scripts/plot.py 2");
+        return 0;
+    }
+
+    if (mode == 3) {
+        runAnalyticalComparison();
+        std::system("python scripts/plot.py 3");
+        return 0;
+    }
+
     double r = 0.0;
     double c_uf = 0.0;
     double l_mh = 0.0;
@@ -24,7 +45,6 @@ int main() {
     std::cout << "Enter noise frequency in Hz (recommended 5000 - 15000): ";
     std::cin >> f_noise;
 
-    // Переводим микрофарады в фарады, а миллигенри в генри
     RLCCircuit circuit(r, c_uf * 1e-6, l_mh * 1e-3);
 
     CompositeSignal signal;
@@ -44,7 +64,7 @@ int main() {
     file.close();
 
     std::cout << "Saved to transient.csv. Opening plot...\n";
-    std::system("python scripts/plot.py");
+    std::system("python scripts/plot.py 1");
 
     return 0;
 }
